@@ -26,7 +26,7 @@
     .text-box {
       width: 85%;
       max-height: 80vh;
-      background: rgba(0,0,0,0.45);
+      background: rgba(0,0,0,0.4);
       padding: 20px;
       border-radius: 20px;
       text-align: justify;
@@ -34,13 +34,32 @@
       font-size: 1.1em;
       line-height: 1.6em;
       animation: fadeIn 3s ease;
-      z-index: 1;
-      backdrop-filter: blur(2px);
     }
 
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
+    }
+
+    .btn-container {
+      position: absolute;
+      bottom: 5%;
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      background: rgba(255, 200, 200, 0.2);
+      border: 1px solid #ffb3b3;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+    button:hover {
+      background: rgba(255, 100, 100, 0.4);
     }
 
     canvas {
@@ -58,6 +77,15 @@
   <canvas id="sakura"></canvas>
 
   <div class="text-box" id="message"></div>
+
+  <div class="btn-container">
+    <button onclick="speak('vi')">🎙️ Giọng Việt</button>
+    <button onclick="speak('zh')">🎧 Trung cổ phong</button>
+  </div>
+
+  <audio id="bgm" autoplay loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
 
   <script>
     const message = `Gửi người từng thương ta. 
@@ -93,12 +121,23 @@ Dù thời gian có trôi, ta vẫn nhớ dáng vẻ say mê ấy — cảm ơn 
     }
     showText();
 
-    // Hiệu ứng hoa anh đào rơi
+    // Giọng đọc
+    function speak(lang) {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(message);
+      utter.rate = 1;
+      utter.pitch = 1;
+      utter.volume = 1;
+      utter.lang = lang === 'vi' ? 'vi-VN' : 'zh-CN';
+      synth.cancel();
+      synth.speak(utter);
+    }
+
+    // Hiệu ứng hoa anh đào
     const canvas = document.getElementById("sakura");
     const ctx = canvas.getContext("2d");
     let petals = [];
     const num = 35;
-
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
